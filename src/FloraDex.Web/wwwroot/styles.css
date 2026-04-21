@@ -1,0 +1,53 @@
+   #app {
+       display: flex;
+       justify-content: center;
+       align-items: center;
+       height: 100vh;
+   }
+
+   .spinner {
+       width: 40px;
+       height: 40px;
+       border: 4px solid #ccc;
+       border-top-color: #42b983;
+       border-radius: 50%;
+       animation: spin 1s linear infinite;
+   }
+
+   @keyframes spin {
+       to {
+           transform: rotate(360deg);
+       }
+   }
+
+   /* homestyles */
+   .camera-page {
+       --background: #000;
+   }
+
+   .video-wrapper {
+       position: relative;
+       width: 100%;
+       height: 100%;
+       overflow: hidden;
+       display: flex;
+       align-items: center;
+   }
+
+   video {
+       width: 100%;
+       height: 100%;
+       object-fit: cover;
+   }
+
+   .scan-target {
+       position: absolute;
+       top: 50%;
+       left: 50%;
+       transform: translate(-50%, -50%);
+       width: 250px;
+       height: 250px;
+       border: 2px solid rgba(255, 255, 255, 0.5);
+       border-radius: 20px;
+       box-shadow: 0 0 0 4000px rgba(0, 0, 0, 0.4);
+   }
