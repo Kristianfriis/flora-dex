@@ -19,11 +19,13 @@ export default {
       </ion-header>
 
       <ion-content> 
-        <ion-select label="Camera" placeholder="Camera" v-model="selectedCamera" @ionChange="selectCamera">
+      <div class="homeview-select-wrapper">
+        <ion-select label="Camera" placeholder="Camera" v-model="selectedCamera" @ionChange="selectCamera" class="homeview-select">
             <ion-select-option v-for="device in devices" :key="device.deviceId" :value="device.deviceId">
                 {{ device.label }}
             </ion-select-option>
         </ion-select>
+      </div>
 
         <div class="video-wrapper">
         <video ref="video" autoplay playsinline></video>

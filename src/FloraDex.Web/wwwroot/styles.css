@@ -24,11 +24,15 @@
    .camera-page {
        --background: #000;
    }
+   
+   .homeview-select-wrapper {
+       height: 5%;
+   }
 
    .video-wrapper {
        position: relative;
        width: 100%;
-       height: 100%;
+       height: 95%;
        overflow: hidden;
        display: flex;
        align-items: center;

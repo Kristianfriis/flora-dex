@@ -44,7 +44,7 @@ const App = {
               <ion-list>
                 <ion-item button @click="navigate('/')" lines="full">
                     <ion-icon name="list-circle" slot="start"></ion-icon>
-                    <ion-label>Collections</ion-label>
+                    <ion-label>Scan</ion-label>
                 </ion-item>
                 <ion-item button @click="navigate('/profile')" lines="full">
                 <ion-icon name="person-circle" slot="start"></ion-icon>
