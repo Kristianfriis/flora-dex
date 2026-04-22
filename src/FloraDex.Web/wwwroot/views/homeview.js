@@ -1,4 +1,5 @@
 import { loadingController, toastController } from '@ionic/core';
+import { store } from '../store.js';
 
 export default {
     template: /*html*/`
@@ -122,8 +123,16 @@ export default {
                 const data = await response.json();
                 // Navigate to results or show modal
                 console.log("Gemini ID:", data);
+                store.plantInfo = data;
+                this.$router.push('/plantinfo');
             } catch (error) {
                 console.error("Upload failed", error);
+                 const toast = await toastController.create({
+                    message: 'Failed to identify plant. Please try again.',
+                    duration: 3000,
+                    color: 'danger'
+                });
+                await toast.present();
             }
         }
     },

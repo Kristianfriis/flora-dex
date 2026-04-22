@@ -1,6 +1,7 @@
 import { createRouter, createWebHashHistory } from 'vue-router';
 
 import HomeView from './views/homeview.js'
+import PlantInfoView from './views/plantInfoView.js'
 
 const authRoutes = [
   // { path: '/login', component: Login },
@@ -14,6 +15,7 @@ const profileRoutes = [
 const collectionRoutes = [
   // { path: '/details/:id/', component: Details },
   { path: '/', component: HomeView },
+  { path: '/plantinfo', component: PlantInfoView },
 ]
 
 const utilityRoutes = [
