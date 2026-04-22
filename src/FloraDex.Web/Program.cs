@@ -1,8 +1,12 @@
+using FloraDex.Web.dto;
+using FloraDex.Web.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddAntiforgery();
 
 var app = builder.Build();
 
@@ -12,32 +16,30 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+app.UseAntiforgery();
+
 app.UseHttpsRedirection();
 
-var summaries = new[]
+app.MapPost("/analyzeplant", async (IFormFile file) =>
 {
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
+    if (file == null || file.Length == 0)
+        return Results.BadRequest("No file uploaded.");
 
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
+    var filePath = Path.Combine(Directory.GetCurrentDirectory(), "uploads", file.FileName);
+
+    using var ms = new MemoryStream();
+    await file.CopyToAsync(ms);
+    byte[] fileBytes = ms.ToArray();
+
+    var ai = new AiConnector();
+    var result = await ai.GetPlantInfo(fileBytes);
+
+    return Results.Ok(result);
 })
-.WithName("GetWeatherForecast");
+.DisableAntiforgery()
+.Accepts<IFormFile>("multipart/form-data")
+.Produces<AnalyzePlantResponseDto>();
 
 app.UseFileServer();
 
 app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
