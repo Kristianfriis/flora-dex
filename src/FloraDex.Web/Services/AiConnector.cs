@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json;
 using FloraDex.Web.dto;
 using Google.GenAI;
 using Google.GenAI.Types;
@@ -8,26 +9,33 @@ namespace FloraDex.Web.Services;
 
 public class AiConnector
 {
+    private readonly IConfiguration _configuration;
+    private readonly Client _client;
+
+    public AiConnector(IConfiguration configuration)
+    {
+        _configuration = configuration;
+        _client = new Client(apiKey: _configuration["GeminiApiKey"]);
+    }
+
     public async Task<AnalyzePlantResponseDto> GetPlantInfo(byte[] imageData)
     {
-        var client = new Client(apiKey: "AIzaSyCPCpvF35WsRlYAVlHL7LTcUSrkMfaYUzU");
-
         var plantInfo = new Schema
         {
             Properties = new Dictionary<string, Schema>
             {
                 {
-                    "name", new Schema { Type = DataType.String, Title = "Name" }
+                    "plantName", new Schema { Type = DataType.String, Title = "Name" }
                 },
                 {
-                    "description", new Schema { Type = DataType.Integer, Title = "Description" }
+                    "description", new Schema { Type = DataType.String, Title = "Description" }
                 },
                 {
                     "careInstructions", new Schema { Type = DataType.String, Title = "CareInstructions" }
                 }
             },
-            PropertyOrdering = new List<string> { "name", "description", "careInstructions" },
-            Required = new List<string> { "name", "description", "careInstructions" },
+            PropertyOrdering = new List<string> { "plantName", "description", "careInstructions" },
+            Required = new List<string> { "plantName", "description", "careInstructions" },
             Title = "PlantInfo",
             Type = DataType.Object
         };
@@ -44,7 +52,7 @@ public class AiConnector
             ResponseSchema = plantInfo
         };
 
-        var response = await client.Models.GenerateContentAsync(
+        var response = await _client.Models.GenerateContentAsync(
             model: "gemini-2.5-flash",
             contents: new List<Content>
             {
@@ -60,12 +68,10 @@ public class AiConnector
             config: generateContentConfig
         );
 
+        string text = response.Candidates[0].Content.Parts[0].Text;
+        var options = new JsonSerializerOptions { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+        var parsedText = JsonSerializer.Deserialize<AnalyzePlantResponseDto>(text, options);
 
-        return new AnalyzePlantResponseDto
-        {
-            PlantName = "Sample Plant",
-            Description = "A beautiful plant.",
-            CareInstructions = "Water regularly."
-        };
+        return parsedText;
     }
 }
