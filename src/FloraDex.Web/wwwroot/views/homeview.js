@@ -41,11 +41,28 @@ export default {
     },
     async mounted() {
         try {
-            this.stream = await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: 'environment', width: { ideal: 1280 } },
-                audio: false
-            });
-            if (video.value) video.value.srcObject = stream;
+            await navigator.mediaDevices.getUserMedia({ video: true });
+
+            const devices = await navigator.mediaDevices.enumerateDevices();
+            const cameras = devices.filter(device => device.kind === 'videoinput');
+
+            const rearKeywords = ['rear', 'back', 'environment'];
+            const rearCamera = cameras.find(camera =>
+                rearKeywords.some(keyword => camera.label.toLowerCase().includes(keyword))
+            );
+
+            if (rearCamera) {
+                this.video.value.srcObject = await navigator.mediaDevices.getUserMedia({
+                    video: { deviceId: rearCamera.deviceId },
+                    audio: false
+                });
+            } else {
+                this.video.value.srcObject = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment' },
+                    audio: false
+                });
+            }
+
         } catch (err) {
             // const alert = await alertController.create({
             //   header: 'Camera Error',
@@ -80,7 +97,7 @@ export default {
             formData.append('file', imageBlob, 'plant.jpg');
 
             try {
-                const response = await fetch('https://your-flora-dex-api.azurewebsites.net/identify', {
+                const response = await fetch('https://your-flora-dex-api.azurewebsites.net/analyzeplant', {
                     method: 'POST',
                     // If using Supabase, pass the token:
                     // headers: { 'Authorization': `Bearer ${token}` },
