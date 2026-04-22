@@ -1,3 +1,5 @@
+import { loadingController, toastController } from '@ionic/core';
+
 export default {
     template: /*html*/`
      <ion-page>
@@ -24,7 +26,6 @@ export default {
 
         <div class="video-wrapper">
         <video ref="video" autoplay playsinline></video>
-        <div class="scan-target"></div>
       </div>
 
       <ion-fab vertical="bottom" horizontal="center" slot="fixed">
@@ -53,57 +54,65 @@ export default {
 
             const devices = await navigator.mediaDevices.enumerateDevices();
 
-            console.log("Devices:", devices);
-
             const cameras = devices.filter(device => device.kind === 'videoinput');
 
             this.devices = cameras;
 
 
         } catch (err) {
-            // const alert = await alertController.create({
-            //   header: 'Camera Error',
-            //   message: 'Please enable camera permissions to use FloraDex.',
-            //   buttons: ['OK']
-            // });
-            // await alert.present();
+            const alert = await alertController.create({
+              header: 'Camera Error',
+              message: 'Please enable camera permissions to use FloraDex.',
+              buttons: ['OK']
+            });
+            await alert.present();
             console.log(err)
         }
     },
     methods: {
         async selectCamera(event) {
             const deviceId = event.detail.value;
-            console.log("Selected camera:", deviceId);
-            
+
             var userMedia = await navigator.mediaDevices.getUserMedia({ video: { deviceId: deviceId }, audio: false });
-            console.log("User media stream:", userMedia);
 
             this.$refs.video.srcObject = userMedia;
         },
         async capture() {
-            if (!video.value || !canvas.value) return;
+            if (!this.$refs.video || !this.$refs.canvas) return;
 
             const loader = await loadingController.create({ message: 'Identifying...' });
             await loader.present();
 
-            const context = canvas.value.getContext('2d');
-            canvas.value.width = video.value.videoWidth;
-            canvas.value.height = video.value.videoHeight;
-            context?.drawImage(video.value, 0, 0);
+            try {
+                const context = this.$refs.canvas.getContext('2d');
+                this.$refs.canvas.width = this.$refs.video.videoWidth;
+                this.$refs.canvas.height = this.$refs.video.videoHeight;
+                context?.drawImage(this.$refs.video, 0, 0);
 
-            canvas.value.toBlob(async (blob) => {
-                if (blob) {
-                    await sendToBackend(blob);
-                }
+                this.$refs.canvas.toBlob(async (blob) => {
+                    if (blob) {
+                        await this.sendToBackend(blob);
+                    }
+                    loader.dismiss();
+                }, 'image/jpeg', 0.8);
+            } catch (error) {
+                const toast = await toastController.create({
+                    message: 'Failed to capture image. Please try again.',
+                    duration: 3000,
+                    color: 'danger'
+                });
+                await toast.present();
+                console.error("Capture error:", error);
                 loader.dismiss();
-            }, 'image/jpeg', 0.8);
+            }
         },
         async sendToBackend(imageBlob) {
             const formData = new FormData();
             formData.append('file', imageBlob, 'plant.jpg');
 
             try {
-                const response = await fetch('https://your-flora-dex-api.azurewebsites.net/analyzeplant', {
+                var baseUrl = location.origin;
+                const response = await fetch(`${baseUrl}/analyzeplant`, {
                     method: 'POST',
                     // If using Supabase, pass the token:
                     // headers: { 'Authorization': `Bearer ${token}` },
