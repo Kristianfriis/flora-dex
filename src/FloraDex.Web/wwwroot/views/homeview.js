@@ -61,7 +61,7 @@ export default {
 
 
         } catch (err) {
-            const alert = await alertController.create({
+            const alert = await toastController.create({
               header: 'Camera Error',
               message: 'Please enable camera permissions to use FloraDex.',
               buttons: ['OK']
@@ -74,7 +74,7 @@ export default {
         async selectCamera(event) {
             const deviceId = event.detail.value;
 
-            var userMedia = await navigator.mediaDevices.getUserMedia({ video: { deviceId: deviceId }, audio: false });
+            let userMedia = await navigator.mediaDevices.getUserMedia({ video: { deviceId: deviceId }, audio: false });
 
             this.$refs.video.srcObject = userMedia;
         },
