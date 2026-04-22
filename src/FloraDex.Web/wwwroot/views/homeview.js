@@ -16,6 +16,12 @@ export default {
       </ion-header>
 
       <ion-content> 
+        <ion-select label="Camera" placeholder="Camera" v-model="selectedCamera" @ionChange="selectCamera">
+            <ion-select-option v-for="device in devices" :key="device.deviceId" :value="device.deviceId">
+                {{ device.label }}
+            </ion-select-option>
+        </ion-select>
+
         <div class="video-wrapper">
         <video ref="video" autoplay playsinline></video>
         <div class="scan-target"></div>
@@ -36,7 +42,9 @@ export default {
         return {
             video: null,
             canvas: null,
-            stream: null
+            stream: null,
+            devices: [],
+            selectedCamera: null
         }
     },
     async mounted() {
@@ -44,24 +52,13 @@ export default {
             await navigator.mediaDevices.getUserMedia({ video: true });
 
             const devices = await navigator.mediaDevices.enumerateDevices();
+
+            console.log("Devices:", devices);
+
             const cameras = devices.filter(device => device.kind === 'videoinput');
 
-            const rearKeywords = ['rear', 'back', 'environment'];
-            const rearCamera = cameras.find(camera =>
-                rearKeywords.some(keyword => camera.label.toLowerCase().includes(keyword))
-            );
+            this.devices = cameras;
 
-            if (rearCamera) {
-                this.video.value.srcObject = await navigator.mediaDevices.getUserMedia({
-                    video: { deviceId: rearCamera.deviceId },
-                    audio: false
-                });
-            } else {
-                this.video.value.srcObject = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: 'environment' },
-                    audio: false
-                });
-            }
 
         } catch (err) {
             // const alert = await alertController.create({
@@ -74,6 +71,15 @@ export default {
         }
     },
     methods: {
+        async selectCamera(event) {
+            const deviceId = event.detail.value;
+            console.log("Selected camera:", deviceId);
+            
+            var userMedia = await navigator.mediaDevices.getUserMedia({ video: { deviceId: deviceId }, audio: false });
+            console.log("User media stream:", userMedia);
+
+            this.$refs.video.srcObject = userMedia;
+        },
         async capture() {
             if (!video.value || !canvas.value) return;
 
