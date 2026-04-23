@@ -1,6 +1,7 @@
 using System;
 using System.Text.Json;
 using FloraDex.Web.dto;
+using FloraDex.Web.Exceptions;
 using Google.GenAI;
 using Google.GenAI.Types;
 using DataType = Google.GenAI.Types.Type;
@@ -18,7 +19,7 @@ public class AiConnector
         _client = new Client(apiKey: _configuration["GeminiApiKey"]);
     }
 
-    public async Task<AnalyzePlantResponseDto> GetPlantInfo(byte[] imageData)
+    public async Task<AnalyzePlantResponseDto> GetPlantInfo(byte[] imageData, string language = "en-US")
     {
         var plantInfo = new Schema
         {
@@ -45,7 +46,7 @@ public class AiConnector
             SystemInstruction = new Content
             {
                 Parts = new List<Part> {
-                    new Part {Text = "You are a professional botanist."}
+                    new Part {Text = $"You are a professional botanist. Always provide your responses in the language with ISO code: {language}."}
                 }
             },
             ResponseMimeType = "application/json",
@@ -69,9 +70,25 @@ public class AiConnector
             config: generateContentConfig
         );
 
-        string text = response.Candidates[0].Content.Parts[0].Text;
+        if(response is null || response.Candidates?.Count == 0)
+            throw new NoResponseFromAiException("No response from AI model.");
+
+        var firstCandidate = response.Candidates?.FirstOrDefault();
+
+        if(firstCandidate is null)
+            throw new NoResponseFromAiException("No candidates in AI response.");
+
+        if(firstCandidate?.Content?.Parts == null || firstCandidate.Content.Parts.Count == 0)
+            throw new NoResponseFromAiException("AI response does not contain expected content parts.");
+
+        string text = firstCandidate.Content.Parts.FirstOrDefault()?.Text 
+            ?? throw new NoResponseFromAiException("AI response content part does not contain text.");
+
         var options = new JsonSerializerOptions { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
         var parsedText = JsonSerializer.Deserialize<AnalyzePlantResponseDto>(text, options);
+
+        if(parsedText is null)
+            throw new NoResponseFromAiException("Failed to parse AI response into expected format.");
 
         return parsedText;
     }

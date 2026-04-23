@@ -48,7 +48,8 @@ export default {
             canvas: null,
             stream: null,
             devices: [],
-            selectedCamera: null
+            selectedCamera: null,
+            store: store,
         }
     },
     async mounted() {
@@ -61,6 +62,12 @@ export default {
 
             this.devices = cameras;
 
+            const backCamera = cameras.find(d => /back|rear|environment/i.test(d.label)) 
+                     || cameras[cameras.length - 1];
+
+            if (!backCamera){
+                selectCamera(backCamera.deviceId);
+            }
 
         } catch (err) {
             const alert = await toastController.create({
@@ -112,9 +119,10 @@ export default {
         async sendToBackend(imageBlob) {
             const formData = new FormData();
             formData.append('file', imageBlob, 'plant.jpg');
+            formData.append('language', this.store.currentLanguage.code);
 
             try {
-                var baseUrl = location.origin;
+                let baseUrl = location.origin;
                 const response = await fetch(`${baseUrl}/analyzeplant`, {
                     method: 'POST',
                     // If using Supabase, pass the token:

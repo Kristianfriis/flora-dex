@@ -95,18 +95,4 @@ export const UserService = {
             return null;
         }
     },
-
-    async getAllUsers() {
-        const response = await fetch(this.endpoint + '/all', {
-            headers: {
-                ...await authHeaders(),
-            }
-        });
-
-        if (!response.ok) {
-            return null;
-        }
-
-        return await response.json();
-    }
 }

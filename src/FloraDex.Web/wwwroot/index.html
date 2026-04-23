@@ -3,7 +3,8 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport"
+        content="viewport-fit=cover, width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#fff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -17,7 +18,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="/icons/web/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="/icons/web//apple-touch-icon.png">
-     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css" />
     <style>
         ion-page {
             /* This is what Ionic's CSS should be doing */
@@ -27,12 +28,24 @@
 </head>
 
 <body>
-  <div id="app">
-    <div class="spinner"></div>
-  </div>
+    <div id="app">
+        <div class="spinner"></div>
+    </div>
 </body>
 
 <script>
+    function isIOSDevice() {
+        return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    if (isIOSDevice()) {
+        const pages = document.querySelectorAll('ion-page');
+        pages.forEach(page => {
+            page.style.height = 'calc(100vh - 41px)';
+        });
+    }
+
     const mediaQuery = globalThis.matchMedia('(prefers-color-scheme: dark)')
 
     var darkModeClassName = 'ion-palette-dark'
@@ -55,7 +68,7 @@
 
     globalThis.appConfig = {
         local: location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '192.168.1.19',
-        version: "0.0.4"
+        version: "0.1.1"
     }
 </script>
 <script>

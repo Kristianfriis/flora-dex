@@ -1,6 +1,8 @@
 using FloraDex.Web.dto;
+using FloraDex.Web.Endpoints;
 using FloraDex.Web.Services;
 using Microsoft.AspNetCore.Mvc;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,27 +19,32 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference();
 }
 
 app.UseAntiforgery();
 
 app.UseHttpsRedirection();
 
-app.MapPost("/analyzeplant", async (IFormFile file, [FromServices] AiConnector aiConnector) =>
+app.MapUserEndpoints();
+
+app.MapPost("/analyzeplant", async (IFormFile file, string language, [FromServices] AiConnector aiConnector) =>
 {
     if (file == null || file.Length == 0)
         return Results.BadRequest("No file uploaded.");
 
-    var filePath = Path.Combine(Directory.GetCurrentDirectory(), "uploads", file.FileName);
+    if (string.IsNullOrEmpty(language))
+        language = "en-US";
 
     using var ms = new MemoryStream();
     await file.CopyToAsync(ms);
     byte[] fileBytes = ms.ToArray();
 
-    var result = await aiConnector.GetPlantInfo(fileBytes);
+    var result = await aiConnector.GetPlantInfo(fileBytes, language);
 
     return Results.Ok(result);
 })
+.WithTags("Plants")
 .DisableAntiforgery()
 .Accepts<IFormFile>("multipart/form-data")
 .Produces<AnalyzePlantResponseDto>();

@@ -3,6 +3,8 @@ import { IonicVue } from "@ionic/ionicvue"
 import { menuController } from "@ionic/core"
 import { router } from './router.js'
 
+import { ProfileService } from './Services/profile-service.js';
+
 const App = {
     data() {
         return {
@@ -11,7 +13,7 @@ const App = {
         }
     },
     created() {
-      // ProfileService.getLanguage();
+      ProfileService.getLanguage();
     },
     methods: {
         back() {
@@ -27,7 +29,7 @@ const App = {
             // this.store.isAuthenticated = false;
             // await supabase.auth.signOut()
             // await UserService.clearCache();
-            // router.push('/login');
+            router.push('/login');
             menuController.close();
         }
     },
