@@ -25,6 +25,9 @@ export const ProfileService = {
             return store.languages[0];
         }
         store.currentLanguage = language;
+
+        console.log("Current language:", language);
+
         return language;
     },
     getLanguageCode() {

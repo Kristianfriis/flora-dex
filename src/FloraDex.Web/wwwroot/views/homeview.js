@@ -66,16 +66,16 @@ export default {
 
             const stream = await navigator.mediaDevices.getUserMedia(constraints);
 
-            if(stream != null){
+            if (stream != null) {
                 this.$refs.video.srcObject = stream;
             } else {
                 const alert = await toastController.create({
                     header: 'Camera Error',
                     message: 'Could not find default camera. Please choose from the list.',
                     buttons: [{
-                                text: 'Dismiss',
-                                role: 'cancel'
-                            }]
+                        text: 'Dismiss',
+                        role: 'cancel'
+                    }]
                 });
                 await alert.present();
                 return;
@@ -91,9 +91,9 @@ export default {
                 header: 'Camera Error',
                 message: 'Please enable camera permissions to use FloraDex.',
                 buttons: [{
-                            text: 'Dismiss',
-                            role: 'cancel'
-                        }]
+                    text: 'Dismiss',
+                    role: 'cancel'
+                }]
             });
             await alert.present();
             console.log(err)
@@ -137,77 +137,88 @@ export default {
             }
         },
         async sendToBackend(imageBlob) {
-            const formData = new FormData();
-            formData.append('file', imageBlob, 'plant.jpg');
-            formData.append('language', this.store.currentLanguage.code);
+            new Compressor(imageBlob, {
+                quality: 0.6,
 
-            try {
-                let baseUrl = location.origin;
-                const response = await fetch(`${baseUrl}/analyzeplant`, {
-                    method: 'POST',
-                    // If using Supabase, pass the token:
-                    // headers: { 'Authorization': `Bearer ${token}` },
-                    body: formData
-                });
+                // The compression process is asynchronous,
+                // which means you have to access the `result` in the `success` hook function.
+                async success(result) {
+                    const formData = new FormData();
+                    formData.append('file', result, 'plant.jpg');
+                    formData.append('language', store.currentLanguage.code);
 
-                if (!response.ok) {
-                    throw response;
-                }
+                    try {
+                        let baseUrl = location.origin;
+                        const response = await fetch(`${baseUrl}/analyzeplant`, {
+                            method: 'POST',
+                            // If using Supabase, pass the token:
+                            // headers: { 'Authorization': `Bearer ${token}` },
+                            body: formData
+                        });
 
-                const data = await response.json();
+                        if (!response.ok) {
+                            throw response;
+                        }
 
-                if (data.isPlant === false) {
-                    const toast = await toastController.create({
-                        message: 'No plant detected. Please try again.',
-                        duration: 3000,
-                        color: 'warning',
-                        buttons: [{
-                            text: 'Dismiss',
-                            role: 'cancel'
-                        }]
-                    });
-                    await toast.present();
-                    return;
-                }
+                        const data = await response.json();
 
-                store.plantInfo = data;
-                this.$router.push('/plantinfo');
-            } catch (error) {
-                if (error.status === 503) {
-                    const toast = await toastController.create({
-                        message: 'AI service is currently overloaded. Please try again later.',
-                        duration: 3000,
-                        color: 'warning',
-                        buttons: [{
-                            text: 'Dismiss',
-                            role: 'cancel'
-                        }]
-                    });
-                    await toast.present();
-                } else if (error.status === 502) {
-                    const toast = await toastController.create({
-                        message: 'No response from AI service. Please try again.',
-                        duration: 3000,
-                        color: 'warning',
-                        buttons: [{
-                            text: 'Dismiss',
-                            role: 'cancel'
-                        }]
-                    });
-                    await toast.present();
-                } else {
-                    const toast = await toastController.create({
-                        message: 'An error occurred while identifying the plant. Please try again.',
-                        duration: 3000,
-                        color: 'danger',
-                        buttons: [{
-                            text: 'Dismiss',
-                            role: 'cancel'
-                        }]
-                    });
-                    await toast.present();
-                }
-            }
+                        if (data.isPlant === false) {
+                            const toast = await toastController.create({
+                                message: 'No plant detected. Please try again.',
+                                duration: 3000,
+                                color: 'warning',
+                                buttons: [{
+                                    text: 'Dismiss',
+                                    role: 'cancel'
+                                }]
+                            });
+                            await toast.present();
+                            return;
+                        }
+
+                        store.plantInfo = data;
+                        this.$router.push('/plantinfo');
+                    } catch (error) {
+                        if (error.status === 503) {
+                            const toast = await toastController.create({
+                                message: 'AI service is currently overloaded. Please try again later.',
+                                duration: 3000,
+                                color: 'warning',
+                                buttons: [{
+                                    text: 'Dismiss',
+                                    role: 'cancel'
+                                }]
+                            });
+                            await toast.present();
+                        } else if (error.status === 502) {
+                            const toast = await toastController.create({
+                                message: 'No response from AI service. Please try again.',
+                                duration: 3000,
+                                color: 'warning',
+                                buttons: [{
+                                    text: 'Dismiss',
+                                    role: 'cancel'
+                                }]
+                            });
+                            await toast.present();
+                        } else {
+                            const toast = await toastController.create({
+                                message: 'An error occurred while identifying the plant. Please try again.',
+                                duration: 3000,
+                                color: 'danger',
+                                buttons: [{
+                                    text: 'Dismiss',
+                                    role: 'cancel'
+                                }]
+                            });
+                            await toast.present();
+                        }
+                    }
+                },
+                error(err) {
+                    console.log(err.message);
+                },
+            });
         }
     },
 }
