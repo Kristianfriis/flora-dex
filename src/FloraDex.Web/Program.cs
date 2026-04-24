@@ -1,8 +1,8 @@
 using System.Net;
+using FloraDex.Web.Api.Dto;
+using FloraDex.Web.Api.Endpoints;
+using FloraDex.Web.Application.Services;
 using FloraDex.Web.Domain.Errors;
-using FloraDex.Web.dto;
-using FloraDex.Web.Endpoints;
-using FloraDex.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 using Scalar.AspNetCore;
 

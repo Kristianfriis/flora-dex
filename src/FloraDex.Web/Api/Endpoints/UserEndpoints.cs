@@ -1,8 +1,8 @@
 using System;
-using FloraDex.Web.dto;
+using FloraDex.Web.Api.Dto;
 using Microsoft.AspNetCore.Mvc;
 
-namespace FloraDex.Web.Endpoints;
+namespace FloraDex.Web.Api.Endpoints;
 
 public static class UserEndpoints
 {

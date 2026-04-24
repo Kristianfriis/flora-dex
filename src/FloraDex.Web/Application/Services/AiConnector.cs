@@ -2,14 +2,14 @@ using System;
 using System.Text.Json;
 using FloraDex.Web.Domain.Errors;
 using FloraDex.Web.Domain.Exceptions;
-using FloraDex.Web.dto;
+using FloraDex.Web.Api.Dto;
 using FluentResults;
 using Google;
 using Google.GenAI;
 using Google.GenAI.Types;
 using DataType = Google.GenAI.Types.Type;
 
-namespace FloraDex.Web.Services;
+namespace FloraDex.Web.Application.Services;
 
 public class AiConnector
 {

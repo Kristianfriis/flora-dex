@@ -1,6 +1,6 @@
 using System;
 
-namespace FloraDex.Web.dto;
+namespace FloraDex.Web.Api.Dto;
 
 public class User
 {

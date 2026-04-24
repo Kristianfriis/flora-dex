@@ -16,8 +16,7 @@
 
   <ItemGroup>
     <Folder Include="Domain/Errors/" />
-    <Folder Include="Endpoints\" />
-    <Folder Include="Exceptions\" />
+    <Folder Include="Infrastructure/" />
     <Folder Include="wwwroot\icons\" />
   </ItemGroup>
 </Project>
