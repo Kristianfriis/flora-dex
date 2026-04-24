@@ -9,7 +9,7 @@ using Google.GenAI;
 using Google.GenAI.Types;
 using DataType = Google.GenAI.Types.Type;
 
-namespace FloraDex.Web.Application.Services;
+namespace FloraDex.Web.Infrastructure.External;
 
 public class AiConnector
 {

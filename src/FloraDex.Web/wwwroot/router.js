@@ -24,6 +24,7 @@ const collectionRoutes = [
   // { path: '/details/:id/', component: Details },
   { path: '/', component: HomeView },
   { path: '/plantinfo', component: PlantInfoView },
+  { path: '/plantinfo/:id', component: PlantInfoView },
 ]
 
 const utilityRoutes = [

@@ -16,8 +16,8 @@ export default {
       </ion-header>
 
       <ion-content>
-        <div v-if="!store.plantInfo">
-          
+        <div v-if="!plantInfo">
+
            <ion-card>
                 <ion-card-header>
                     <ion-card-title>Info not available</ion-card-title>
@@ -32,11 +32,11 @@ export default {
         <ion-card>
                 <ion-card-header>
                     <ion-card-subtitle>Identification</ion-card-subtitle>
-                    <ion-card-title>{{ store.plantInfo.plantName }}</ion-card-title>
+                    <ion-card-title>{{ plantInfo.plantName }}</ion-card-title>
                 </ion-card-header>
 
                 <ion-card-content>
-                    <p>{{ store.plantInfo.description }}</p>
+                    <p>{{ plantInfo.description }}</p>
                 </ion-card-content>
             </ion-card>
 
@@ -46,22 +46,41 @@ export default {
                     <ion-label>Care Instructions</ion-label>
                 </ion-item>
                 <ion-card-content>
-                    {{ store.plantInfo.careInstructions }}
+                    {{ plantInfo.careInstructions }}
                 </ion-card-content>
             </ion-card>
             </div>
-</ion-content> 
+
+            <ion-button v-if="update" @click="updatePlantForUser">Update</ion-button>
+            <ion-button v-else @click="savePlantToUser">Add</ion-button>
+</ion-content>
     </ion-page>
   `,
     setup() { },
     data() {
         return {
             store: store,
+            update: false,
+            id: null,
+            plantInfo: null
         }
     },
     async mounted() {
+        if(this.$route.params.id != null){
+            this.id = this.$route.params.id;
+            update = true;
+
+            // fetch from /plant/{id} endpoint and set plantInfo
+        }
+
+        this.plantInfo = this.store.plantInfo;
     },
     methods: {
+        savePlantToUser(){
 
+        },
+        updatePlantForUser(){
+
+        }
     },
 }
