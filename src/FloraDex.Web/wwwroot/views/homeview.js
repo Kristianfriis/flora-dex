@@ -62,9 +62,17 @@ export default {
 
             this.devices = cameras;
 
-            const backCamera = cameras.find(d => /back|rear|environment/i.test(d.label))
-                || cameras[cameras.length - 1];
+            const backCamera = cameras.find(d => {
+                const label = d.label.toLowerCase();
+                // Look for common "back" indicators
+                const isBackLabel = /back|rear|environment|world/i.test(label);
 
+                // Some browsers provide a capabilities object or facingMode directly
+                const isBackFacing = d.facingMode === 'environment';
+
+                return isBackLabel || isBackFacing;
+            }) || cameras[cameras.length - 1];
+            
             if (!backCamera) {
                 let userMedia = await navigator.mediaDevices.getUserMedia({ video: { deviceId: deviceId }, audio: false });
 
