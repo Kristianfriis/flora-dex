@@ -1,7 +1,10 @@
 using System;
 using System.Text.Json;
+using FloraDex.Web.Domain.Errors;
+using FloraDex.Web.Domain.Exceptions;
 using FloraDex.Web.dto;
-using FloraDex.Web.Exceptions;
+using FluentResults;
+using Google;
 using Google.GenAI;
 using Google.GenAI.Types;
 using DataType = Google.GenAI.Types.Type;
@@ -19,24 +22,27 @@ public class AiConnector
         _client = new Client(apiKey: _configuration["GeminiApiKey"]);
     }
 
-    public async Task<AnalyzePlantResponseDto> GetPlantInfo(byte[] imageData, string language = "en-US")
+    public async Task<Result<AnalyzePlantResponseDto>> GetPlantInfo(byte[] imageData, string language = "en-US")
     {
         var plantInfo = new Schema
         {
             Properties = new Dictionary<string, Schema>
             {
                 {
-                    "plantName", new Schema { Type = DataType.String, Title = "Name" }
+                    "plantName", new Schema { Type = DataType.String, Title = "Name", Description = "The name of the plant in the image, or 'Unknown' if it cannot be identified. Name should be the in the format 'Common Name (Scientific Name)'" }
                 },
                 {
                     "description", new Schema { Type = DataType.String, Title = "Description" }
                 },
                 {
                     "careInstructions", new Schema { Type = DataType.String, Title = "CareInstructions" }
+                },
+                {
+                    "isAPlant", new Schema { Type = DataType.Boolean, Title = "IsAPlant", Description = "Indicates whether the image is of a plant or not." }
                 }
             },
-            PropertyOrdering = new List<string> { "plantName", "description", "careInstructions" },
-            Required = new List<string> { "plantName", "description", "careInstructions" },
+            PropertyOrdering = new List<string> { "plantName", "description", "careInstructions", "isAPlant" },
+            Required = new List<string> { "plantName", "description", "careInstructions", "isAPlant" },
             Title = "PlantInfo",
             Type = DataType.Object
         };
@@ -53,43 +59,62 @@ public class AiConnector
             ResponseSchema = plantInfo
         };
 
-        var response = await _client.Models.GenerateContentAsync(
-            //model: "gemini-2.5-flash",
-            model: "gemini-2.5-flash-lite",
-            contents: new List<Content>
-            {
-                new Content
+        try
+        {
+            var response = await _client.Models.GenerateContentAsync(
+                //model: "gemini-2.5-flash",
+                model: "gemini-2.5-flash-lite",
+                contents: new List<Content>
                 {
-                    Parts = new List<Part>
-                    {
-                        new Part { Text = "Analyze the following plant image and provide its name, description, and care instructions." },
-                        new Part { InlineData = new Blob { Data = imageData, MimeType = "image/jpeg" } }
-                    }
-                }
-            },
-            config: generateContentConfig
-        );
+                        new Content
+                        {
+                            Parts = new List<Part>
+                            {
+                                new Part { Text = "Analyze the following plant image and provide its name, description, and care instructions." },
+                                new Part { InlineData = new Blob { Data = imageData, MimeType = "image/jpeg" } }
+                            }
+                        }
+                },
+                config: generateContentConfig
+            );
 
-        if(response is null || response.Candidates?.Count == 0)
-            throw new NoResponseFromAiException("No response from AI model.");
+            if (response is null || response.Candidates?.Count == 0)
+                return Result.Fail(new NoResponseFromAiError());
 
-        var firstCandidate = response.Candidates?.FirstOrDefault();
+            var firstCandidate = response.Candidates?.FirstOrDefault();
 
-        if(firstCandidate is null)
-            throw new NoResponseFromAiException("No candidates in AI response.");
+            if (firstCandidate is null)
+                return Result.Fail(new NoResponseFromAiError());
 
-        if(firstCandidate?.Content?.Parts == null || firstCandidate.Content.Parts.Count == 0)
-            throw new NoResponseFromAiException("AI response does not contain expected content parts.");
+            if (firstCandidate?.Content?.Parts == null || firstCandidate.Content.Parts.Count == 0)
+                return Result.Fail(new NoResponseFromAiError());
 
-        string text = firstCandidate.Content.Parts.FirstOrDefault()?.Text 
-            ?? throw new NoResponseFromAiException("AI response content part does not contain text.");
+            var firstPart = firstCandidate.Content.Parts.FirstOrDefault();
 
-        var options = new JsonSerializerOptions { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
-        var parsedText = JsonSerializer.Deserialize<AnalyzePlantResponseDto>(text, options);
+            if (firstPart is null || string.IsNullOrEmpty(firstPart.Text))
+                return Result.Fail(new NoResponseFromAiError());
 
-        if(parsedText is null)
-            throw new NoResponseFromAiException("Failed to parse AI response into expected format.");
+            var options = new JsonSerializerOptions { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+            var parsedText = JsonSerializer.Deserialize<AnalyzePlantResponseDto>(firstPart.Text, options);
 
-        return parsedText;
+            if (parsedText is null)
+                return Result.Fail(new NoResponseFromAiError());
+
+            return Result.Ok(parsedText);
+        }
+        catch (GoogleApiException ex)
+        {
+            if (ex.Message.Contains("This model is currently experiencing high demand")
+                || ex.Message.Contains("The model is currently overloaded"))
+            {
+                return Result.Fail(new OverLoadAiError().CausedBy(new NoResponseFromAiException("The AI model is currently overloaded.", ex)));
+            }
+
+            return Result.Fail(new NoResponseFromAiError().CausedBy(new NoResponseFromAiException("An error occurred while communicating with the AI model.", ex)));
+        }
+        catch (Exception ex)
+        {
+            return Result.Fail(new NoResponseFromAiError().CausedBy(new NoResponseFromAiException("An error occurred while communicating with the AI model.", ex)));
+        }
     }
 }

@@ -1,6 +1,6 @@
 using System;
 
-namespace FloraDex.Web.Exceptions;
+namespace FloraDex.Web.Domain.Exceptions;
 
 public class NoResponseFromAiException : Exception
 {

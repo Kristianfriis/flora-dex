@@ -1,8 +1,8 @@
-import { UserService } from '../../services/user-service.js'
-import { User } from '../../services/dtos/user.js'
+import { UserService } from '../../Services/user-service.js'
+import { User } from '../../Services/dtos/user.js'
 import { ref } from 'vue';
 import { loadingController, toastController } from '@ionic/core';
-import { ProfileService } from '../../services/profile-service.js';
+import { ProfileService } from '../../Services/profile-service.js';
 import { store } from '../../store.js';
 
 export default {

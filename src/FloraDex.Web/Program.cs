@@ -1,3 +1,5 @@
+using System.Net;
+using FloraDex.Web.Domain.Errors;
 using FloraDex.Web.dto;
 using FloraDex.Web.Endpoints;
 using FloraDex.Web.Services;
@@ -28,7 +30,7 @@ app.UseHttpsRedirection();
 
 app.MapUserEndpoints();
 
-app.MapPost("/analyzeplant", async (IFormFile file, string language, [FromServices] AiConnector aiConnector) =>
+app.MapPost("/analyzeplant", async (IFormFile file, [FromForm] string language, [FromServices] AiConnector aiConnector) =>
 {
     if (file == null || file.Length == 0)
         return Results.BadRequest("No file uploaded.");
@@ -42,12 +44,31 @@ app.MapPost("/analyzeplant", async (IFormFile file, string language, [FromServic
 
     var result = await aiConnector.GetPlantInfo(fileBytes, language);
 
+    if(result.IsFailed)
+    {
+        var error = result.Errors.First();
+        if (error is OverLoadAiError)
+        {
+            return Results.StatusCode((int)HttpStatusCode.ServiceUnavailable);
+        }
+        else if (error is NoResponseFromAiError)
+        {
+            return Results.StatusCode((int)HttpStatusCode.BadGateway);
+        }
+        else
+        {
+            return Results.Problem("An unexpected error occurred while processing the image.");
+        }
+    }
+
     return Results.Ok(result);
 })
 .WithTags("Plants")
 .DisableAntiforgery()
 .Accepts<IFormFile>("multipart/form-data")
-.Produces<AnalyzePlantResponseDto>();
+.Produces<AnalyzePlantResponseDto>()
+.ProducesProblem(StatusCodes.Status503ServiceUnavailable)
+.ProducesProblem(StatusCodes.Status502BadGateway);
 
 app.UseFileServer();
 

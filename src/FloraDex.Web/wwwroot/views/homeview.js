@@ -62,18 +62,20 @@ export default {
 
             this.devices = cameras;
 
-            const backCamera = cameras.find(d => /back|rear|environment/i.test(d.label)) 
-                     || cameras[cameras.length - 1];
+            const backCamera = cameras.find(d => /back|rear|environment/i.test(d.label))
+                || cameras[cameras.length - 1];
 
-            if (!backCamera){
-                selectCamera(backCamera.deviceId);
+            if (!backCamera) {
+                let userMedia = await navigator.mediaDevices.getUserMedia({ video: { deviceId: deviceId }, audio: false });
+
+                this.$refs.video.srcObject = userMedia;
             }
 
         } catch (err) {
             const alert = await toastController.create({
-              header: 'Camera Error',
-              message: 'Please enable camera permissions to use FloraDex.',
-              buttons: ['OK']
+                header: 'Camera Error',
+                message: 'Please enable camera permissions to use FloraDex.',
+                buttons: ['OK']
             });
             await alert.present();
             console.log(err)
@@ -130,19 +132,51 @@ export default {
                     body: formData
                 });
 
+                if (!response.ok) {
+                    throw response;
+                }
+
                 const data = await response.json();
-                // Navigate to results or show modal
-                console.log("Gemini ID:", data);
+
+                if (data.isPlant === false) {
+                    const toast = await toastController.create({
+                        message: 'No plant detected. Please try again.',
+                        duration: 3000,
+                        color: 'warning',
+                        buttons: [{
+                            text: 'Dismiss',
+                            role: 'cancel'
+                        }]
+                    });
+                    await toast.present();
+                    return;
+                }
+
                 store.plantInfo = data;
                 this.$router.push('/plantinfo');
             } catch (error) {
-                console.error("Upload failed", error);
-                 const toast = await toastController.create({
-                    message: 'Failed to identify plant. Please try again.',
-                    duration: 3000,
-                    color: 'danger'
-                });
-                await toast.present();
+                if (error.status === 503) {
+                    const toast = await toastController.create({
+                        message: 'AI service is currently overloaded. Please try again later.',
+                        duration: 3000,
+                        color: 'warning'
+                    });
+                    await toast.present();
+                } else if (error.status === 502) {
+                    const toast = await toastController.create({
+                        message: 'No response from AI service. Please try again.',
+                        duration: 3000,
+                        color: 'warning'
+                    });
+                    await toast.present();
+                } else {
+                    const toast = await toastController.create({
+                        message: 'An error occurred while identifying the plant. Please try again.',
+                        duration: 3000,
+                        color: 'danger'
+                    });
+                    await toast.present();
+                }
             }
         }
     },
