@@ -54,36 +54,46 @@ export default {
     },
     async mounted() {
         try {
-            await navigator.mediaDevices.getUserMedia({ video: true });
+            const constraints = {
+                audio: false, // Explicitly disable audio if not needed
+                video: {
+                    facingMode: { ideal: "environment" },
+                    // Optional: Helps ensure better quality for plant identification
+                    width: { ideal: 1920 },
+                    height: { ideal: 1080 }
+                }
+            };
+
+            const stream = await navigator.mediaDevices.getUserMedia(constraints);
+
+            if(stream != null){
+                this.$refs.video.srcObject = stream;
+            } else {
+                const alert = await toastController.create({
+                    header: 'Camera Error',
+                    message: 'Could not find default camera. Please choose from the list.',
+                    buttons: [{
+                                text: 'Dismiss',
+                                role: 'cancel'
+                            }]
+                });
+                await alert.present();
+                return;
+            }
 
             const devices = await navigator.mediaDevices.enumerateDevices();
 
             const cameras = devices.filter(device => device.kind === 'videoinput');
 
             this.devices = cameras;
-
-            const backCamera = cameras.find(d => {
-                const label = d.label.toLowerCase();
-                // Look for common "back" indicators
-                const isBackLabel = /back|rear|environment|world/i.test(label);
-
-                // Some browsers provide a capabilities object or facingMode directly
-                const isBackFacing = d.facingMode === 'environment';
-
-                return isBackLabel || isBackFacing;
-            }) || cameras[cameras.length - 1];
-            
-            if (!backCamera) {
-                let userMedia = await navigator.mediaDevices.getUserMedia({ video: { deviceId: deviceId }, audio: false });
-
-                this.$refs.video.srcObject = userMedia;
-            }
-
         } catch (err) {
             const alert = await toastController.create({
                 header: 'Camera Error',
                 message: 'Please enable camera permissions to use FloraDex.',
-                buttons: ['OK']
+                buttons: [{
+                            text: 'Dismiss',
+                            role: 'cancel'
+                        }]
             });
             await alert.present();
             console.log(err)
@@ -167,21 +177,33 @@ export default {
                     const toast = await toastController.create({
                         message: 'AI service is currently overloaded. Please try again later.',
                         duration: 3000,
-                        color: 'warning'
+                        color: 'warning',
+                        buttons: [{
+                            text: 'Dismiss',
+                            role: 'cancel'
+                        }]
                     });
                     await toast.present();
                 } else if (error.status === 502) {
                     const toast = await toastController.create({
                         message: 'No response from AI service. Please try again.',
                         duration: 3000,
-                        color: 'warning'
+                        color: 'warning',
+                        buttons: [{
+                            text: 'Dismiss',
+                            role: 'cancel'
+                        }]
                     });
                     await toast.present();
                 } else {
                     const toast = await toastController.create({
                         message: 'An error occurred while identifying the plant. Please try again.',
                         duration: 3000,
-                        color: 'danger'
+                        color: 'danger',
+                        buttons: [{
+                            text: 'Dismiss',
+                            role: 'cancel'
+                        }]
                     });
                     await toast.present();
                 }

@@ -61,7 +61,7 @@ app.MapPost("/analyzeplant", async (IFormFile file, [FromForm] string language, 
         }
     }
 
-    return Results.Ok(result);
+    return Results.Ok(result.Value);
 })
 .WithTags("Plants")
 .DisableAntiforgery()
