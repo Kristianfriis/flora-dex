@@ -66,7 +66,7 @@ export default {
         }
     },
     async mounted() {
-        if(this.$route.params.id != null){
+        if (this.$route.params.id != null) {
             this.id = this.$route.params.id;
             update = true;
 
@@ -76,11 +76,29 @@ export default {
         this.plantInfo = this.store.plantInfo;
     },
     methods: {
-        savePlantToUser(){
-
+        async savePlantToUser() {
+            let successToast = await toastController.create({
+                message: 'Plant added to your collection!',
+                duration: 2000,
+                color: 'success',
+                buttons: [{
+                    text: 'Dismiss',
+                    role: 'cancel'
+                }]
+            });
+            successToast.present();
         },
-        updatePlantForUser(){
-
+        async updatePlantForUser() {
+            let successToast = await toastController.create({
+                message: 'Plant updated!',
+                duration: 2000,
+                color: 'success',
+                buttons: [{
+                    text: 'Dismiss',
+                    role: 'cancel'
+                }]
+            });
+            successToast.present();
         }
     },
 }
