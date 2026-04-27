@@ -18,6 +18,15 @@ public static class PlantMappers
         };
     }
 
+    public static PlantLookupDto ToLookupDto(this Plant plant)
+    {
+        return new PlantLookupDto
+        {
+            Id = plant.Id,
+            PlantName = plant.PlantName
+        };
+    }
+
     public static Plant ToDomain(this PlantDto plantDto)
     {
         return new Plant

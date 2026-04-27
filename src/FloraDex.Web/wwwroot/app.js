@@ -48,6 +48,10 @@ const App = {
                     <ion-icon name="list-circle" slot="start"></ion-icon>
                     <ion-label>Scan</ion-label>
                 </ion-item>
+                <ion-item button @click="navigate('/garden')" lines="full">
+                    <ion-icon name="leaf-outline" slot="start"></ion-icon>
+                    <ion-label>Garden</ion-label>
+                </ion-item>
                 <ion-item button @click="navigate('/profile')" lines="full">
                 <ion-icon name="person-circle" slot="start"></ion-icon>
                     <ion-label>Profile</ion-label>

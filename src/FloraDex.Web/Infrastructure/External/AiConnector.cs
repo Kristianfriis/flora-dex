@@ -29,7 +29,10 @@ public class AiConnector
             Properties = new Dictionary<string, Schema>
             {
                 {
-                    "plantName", new Schema { Type = DataType.String, Title = "Name", Description = "The name of the plant in the image, or 'Unknown' if it cannot be identified. Name should be the in the format 'Common Name (Scientific Name)'" }
+                    "commonName", new Schema { Type = DataType.String, Title = "CommonName", Description = "The common name for the plant, or known as name" }
+                },
+                {
+                    "scientificName", new Schema { Type = DataType.String, Title = "ScientificName", Description = "The scientific name of the plant" }
                 },
                 {
                     "description", new Schema { Type = DataType.String, Title = "Description" }
@@ -38,11 +41,14 @@ public class AiConnector
                     "careInstructions", new Schema { Type = DataType.String, Title = "CareInstructions" }
                 },
                 {
+                    "immediateCareInstructions", new Schema { Type = DataType.String, Title = "ImmediateCareInstructions", Description = "The immediate care instructions for the plant, if any." }
+                },
+                {
                     "isAPlant", new Schema { Type = DataType.Boolean, Title = "IsAPlant", Description = "Indicates whether the image is of a plant or not." }
                 }
             },
-            PropertyOrdering = new List<string> { "plantName", "description", "careInstructions", "isAPlant" },
-            Required = new List<string> { "plantName", "description", "careInstructions", "isAPlant" },
+            PropertyOrdering = new List<string> { "commonName", "scientificName", "description", "careInstructions", "immediateCareInstructions", "isAPlant" },
+            Required = new List<string> { "commonName", "scientificName", "description", "careInstructions", "isAPlant" },
             Title = "PlantInfo",
             Type = DataType.Object
         };
@@ -95,12 +101,22 @@ public class AiConnector
                 return Result.Fail(new NoResponseFromAiError());
 
             var options = new JsonSerializerOptions { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
-            var parsedText = JsonSerializer.Deserialize<AnalyzePlantResponseDto>(firstPart.Text, options);
+            var parsedText = JsonSerializer.Deserialize<AiImageEntity>(firstPart.Text, options);
 
             if (parsedText is null)
                 return Result.Fail(new NoResponseFromAiError());
 
-            return Result.Ok(parsedText);
+            var analyzePlantResponseDto = new AnalyzePlantResponseDto
+            {
+                PlantName = $"{parsedText.CommonName} ({parsedText.ScientificName})",
+                Description = parsedText.Description,
+                CareInstructions = parsedText.CareInstructions,
+                //ImmediateCareInstructions = parsedText.ImmediateCareInstructions,
+                IsAPlant = parsedText.IsAPlant
+            };
+
+
+            return Result.Ok(analyzePlantResponseDto);
         }
         catch (GoogleApiException ex)
         {

@@ -34,20 +34,51 @@ public class PlantService
 
     public async Task<List<Plant>> GetUserPlantsAsync(Guid userId)
     {
-        // Even though it's an interface, you can still use LINQ!
-        return await _context.Plants
-            .Where(p => p.UserId == userId)
-            .ToListAsync(); 
-            // Note: To use ToListAsync() here, you'll need the EF Core package 
-            // in the Application layer, which is the "trade-off" we discussed.
+        return await Task.FromResult(new List<Plant>
+        {
+            new Plant
+            {
+                Id = 1,
+                PlantName = "Monstera Deliciosa",
+                Description = "A popular indoor plant known for its large, heart-shaped leaves with natural holes.",
+                CareInstructions = "Thrives in bright, indirect sunlight. Water every 1-2 weeks.",
+                ImageUrl = "https://images.unsplash.com/photo-1614594975525-e45190c55d0b",
+                UserId = userId
+            },
+            new Plant
+            {
+                Id = 2,
+                PlantName = "Snake Plant",
+                Description = "A hardy plant with stiff, sword-like leaves. Excellent for purifying air.",
+                CareInstructions = "Tolerates low light. Water only when the soil is completely dry.",
+                ImageUrl = "https://images.unsplash.com/photo-1593482892290-f54927ae1b6c",
+                UserId = userId
+            },
+            new Plant
+            {
+                Id = 3,
+                PlantName = "Fiddle Leaf Fig",
+                Description = "Known for its large, heavily veined, and violin-shaped leaves.",
+                CareInstructions = "Needs consistent bright light and consistent watering schedule.",
+                ImageUrl = "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09",
+                UserId = userId
+            }
+        });
+
+        // TODO
+        // return await _context.Plants
+        //     .Where(p => p.UserId == userId)
+        //     .ToListAsync(); 
     }
 
     public async Task<List<Plant>> GetAllPlantsAsync()
     {
+        return plants;
+
         // Even though it's an interface, you can still use LINQ!
-        return await _context.Plants
-            .Take(50)
-            .ToListAsync(); 
+        // return await _context.Plants
+        //     .Take(50)
+        //     .ToListAsync(); 
             // Note: To use ToListAsync() here, you'll need the EF Core package 
             // in the Application layer, which is the "trade-off" we discussed.
     }
@@ -56,4 +87,35 @@ public class PlantService
     {
         return await _aiConnector.GetPlantInfo(imageData, language);
     }
+
+    private List<Plant> plants = new List<Plant>
+        {
+            new Plant
+            {
+                Id = 1,
+                PlantName = "Monstera Deliciosa",
+                Description = "A popular indoor plant known for its large, heart-shaped leaves with natural holes.",
+                CareInstructions = "Thrives in bright, indirect sunlight. Water every 1-2 weeks.",
+                ImageUrl = "https://images.unsplash.com/photo-1614594975525-e45190c55d0b",
+                UserId = Guid.NewGuid()
+            },
+            new Plant
+            {
+                Id = 2,
+                PlantName = "Snake Plant",
+                Description = "A hardy plant with stiff, sword-like leaves. Excellent for purifying air.",
+                CareInstructions = "Tolerates low light. Water only when the soil is completely dry.",
+                ImageUrl = "https://images.unsplash.com/photo-1593482892290-f54927ae1b6c",
+                UserId = Guid.NewGuid()
+            },
+            new Plant
+            {
+                Id = 3,
+                PlantName = "Fiddle Leaf Fig",
+                Description = "Known for its large, heavily veined, and violin-shaped leaves.",
+                CareInstructions = "Needs consistent bright light and consistent watering schedule.",
+                ImageUrl = "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09",
+                UserId = Guid.NewGuid()
+            }
+        };
 }

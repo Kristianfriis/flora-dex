@@ -34,6 +34,21 @@ public static class PlantEndpoints
         .WithName("GetPlants")
         .Produces<List<PlantDto>>();
 
+        group.MapGet("/lookup", async (Guid? userId, PlantService plantService) =>
+        {
+            if (userId is not null)
+            {
+                var userPlants = await plantService.GetUserPlantsAsync(userId.Value);
+                return Results.Ok(userPlants.Select(p => p.ToLookupDto()));
+            }
+
+            // Logic for getting ALL plants if no userId is provided
+            var allPlants = await plantService.GetAllPlantsAsync();
+            return Results.Ok(allPlants.Select(p => p.ToLookupDto()));
+        })
+        .WithName("GetPlantLookups")
+        .Produces<List<PlantLookupDto>>();
+
         group.MapGet("/{id:long}", async (long id, IApplicationDbContext db) =>
         {
             var plant = await db.Plants.FindAsync(id);
@@ -45,8 +60,9 @@ public static class PlantEndpoints
         group.MapPost("/", async ([FromForm] AddPlantRequestDto request, IApplicationDbContext db, IImageRepository imageRepository) =>
         {
             // 1. Validation
-            var userExists = await db.Users.AnyAsync(u => u.Id == request.UserId);
-            if (!userExists) return Results.BadRequest("User does not exist.");
+            // TODO:
+            // var userExists = await db.Users.AnyAsync(u => u.Id == request.UserId);
+            // if (!userExists) return Results.BadRequest("User does not exist.");
 
             if(request.Image is null)
                 return Results.BadRequest("Missing image in request");

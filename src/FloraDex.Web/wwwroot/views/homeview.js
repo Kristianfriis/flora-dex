@@ -50,6 +50,7 @@ export default {
             devices: [],
             selectedCamera: null,
             store: store,
+            dataUrl: null
         }
     },
     async mounted() {
@@ -71,6 +72,8 @@ export default {
             } else {
                 const alert = await toastController.create({
                     header: 'Camera Error',
+                    duration: 3000,
+                    color: 'warning',
                     message: 'Could not find default camera. Please choose from the list.',
                     buttons: [{
                         text: 'Dismiss',
@@ -90,6 +93,8 @@ export default {
             const alert = await toastController.create({
                 header: 'Camera Error',
                 message: 'Please enable camera permissions to use FloraDex.',
+                duration: 3000,
+                color: 'warning',
                 buttons: [{
                     text: 'Dismiss',
                     role: 'cancel'
@@ -118,6 +123,8 @@ export default {
                 this.$refs.canvas.width = this.$refs.video.videoWidth;
                 this.$refs.canvas.height = this.$refs.video.videoHeight;
                 context?.drawImage(this.$refs.video, 0, 0);
+
+                this.dataUrl = this.$refs.canvas.toDataURL('image/png');
 
                 this.$refs.canvas.toBlob(async (blob) => {
                     if (blob) {
@@ -171,6 +178,8 @@ export default {
                 }
 
                 store.plantInfo = data;
+                store.plantInfo.image = this.dataUrl;
+
                 this.$router.push('/plantinfo');
             } catch (error) {
                 if (error.status === 503) {
@@ -208,7 +217,7 @@ export default {
                     await toast.present();
                 }
             }
-            
+
         }
     }
 }
