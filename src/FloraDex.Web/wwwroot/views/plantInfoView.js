@@ -2,6 +2,7 @@ import { loadingController, toastController } from '@ionic/core';
 import { store } from '../store.js';
 
 export default {
+    name: "PlantInfoView",
     template: /*html*/`
      <ion-page>
        <ion-header>

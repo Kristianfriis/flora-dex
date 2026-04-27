@@ -1,6 +1,7 @@
 import { toastController } from '@ionic/core';
 
 export default {
+    name: "GardenView",
     template: /*html*/`
     <ion-page>
       <ion-header>
