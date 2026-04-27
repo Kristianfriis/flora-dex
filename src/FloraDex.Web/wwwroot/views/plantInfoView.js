@@ -35,7 +35,9 @@ export default {
             <ion-card-header>
                 <ion-card-title>Picture</ion-card-title>
             </ion-card-header>
-            <ion-img :src="getImageSource" v-if="getImageSource"/>
+            <div v-if="getImageSource" class="image-container">
+                <ion-img :src="getImageSource" class="scaled-image" />
+            </div>
             <p v-else>N/A</p>
         </ion-card>
         <ion-card>

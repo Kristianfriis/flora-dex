@@ -22,5 +22,6 @@
     <Folder Include="Domain/Errors/" />
     <Folder Include="Infrastructure/Persistence/" />
     <Folder Include="wwwroot\icons\" />
+    <Folder Include="wwwroot\uploads\" />
   </ItemGroup>
 </Project>

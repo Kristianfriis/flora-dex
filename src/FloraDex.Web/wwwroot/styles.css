@@ -55,3 +55,18 @@
        border-radius: 20px;
        box-shadow: 0 0 0 4000px rgba(0, 0, 0, 0.4);
    }
+
+   .image-container {
+    /* width: 100%; */
+    /* height: 250px; Adjust this to your preferred height */
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .scaled-image {
+    /* width: 100%; */
+    /* height: 100%; */
+    object-fit: cover; /* This is the magic: it crops the image to fill the box */
+  }

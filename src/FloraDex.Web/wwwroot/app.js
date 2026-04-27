@@ -75,4 +75,12 @@ const App = {
       `
 }
 
-createApp(App).use(IonicVue).use(router).mount('#app')
+var app = createApp(App);
+
+app.config.compilerOptions.isCustomElement = (tag) => {
+  return tag.startsWith('ion-');
+};
+
+app.use(IonicVue);
+app.use(router);
+app.mount('#app');
