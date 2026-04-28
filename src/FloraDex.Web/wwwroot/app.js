@@ -5,35 +5,58 @@ import { router } from './router.js'
 
 import { ProfileService } from './Services/profile-service.js';
 
+import { supabase } from './Services/supabase.js';
+
+const { data: { user } } = await supabase.auth.getUser()
+console.log(user)
+
 const App = {
-    data() {
-        return {
-            //store,
-            version : globalThis.appConfig.version
-        }
+  data() {
+    return {
+      //store,
+      version: globalThis.appConfig.version
+    }
+  },
+  created() {
+    ProfileService.getLanguage();
+
+    // supabase.auth.onAuthStateChange((event, session) => {
+    //   console.log("Auth Event:", event);
+
+    //   // 'INITIAL_SESSION' happens when the app first loads
+    //   // 'SIGNED_IN' happens when they click the invite link
+    //   if (event === 'SIGNED_IN' || event === 'PASSWORD_RECOVERY' || event === 'INITIAL_SESSION') {
+
+    //     // If the URL contains "type=invite" or "type=recovery"
+    //     // Supabase sets the event, but we check if we need to force a password set
+    //     const isInvite = window.location.hash.includes('type=invite');
+    //     const isRecovery = window.location.hash.includes('type=recovery');
+
+    //     if (isInvite || isRecovery) {
+    //       router.push('/update-password');
+    //     }
+    //   }
+    // });
+  },
+  methods: {
+    back() {
+      history.back();
+      this.store.showBackButton = false;
     },
-    created() {
-      ProfileService.getLanguage();
+    navigate(path) {
+      router.push(path);
+      menuController.close();
     },
-    methods: {
-        back() {
-            history.back();
-            this.store.showBackButton = false;
-        },
-        navigate(path) {
-            router.push(path);
-            menuController.close();
-        },
-        async logout() {
-            // this.store.user = null;
-            // this.store.isAuthenticated = false;
-            // await supabase.auth.signOut()
-            // await UserService.clearCache();
-            router.push('/login');
-            menuController.close();
-        }
-    },
-    template:/*html*/`
+    async logout() {
+      // this.store.user = null;
+      // this.store.isAuthenticated = false;
+      // await supabase.auth.signOut()
+      // await UserService.clearCache();
+      router.push('/login');
+      menuController.close();
+    }
+  },
+  template:/*html*/`
         <ion-app>
           <!-- Side Menu -->
           <ion-menu content-id="main-content" swipeGesture="true">

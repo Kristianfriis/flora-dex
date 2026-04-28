@@ -1,4 +1,5 @@
-import { createRouter, createWebHashHistory } from 'vue-router';
+import { createRouter, createWebHashHistory, createWebHistory } from 'vue-router';
+import { supabase } from './Services/supabase.js'
 
 import HomeView from './views/homeview.js'
 import PlantInfoView from './views/plantInfoView.js'
@@ -9,12 +10,14 @@ import Signup from './views/auth/Signup.js'
 import ResetPassword from './views/auth/ResetPassword.js'
 import Confirm from './views/auth/Confirm.js'
 import Profile from './views/auth/Profile.js'
+import UpdatePassword from './views/auth/updatePassword.js'
 
 const authRoutes = [
   { path: '/login', component: Login },
   { path: '/signup', component: Signup },
   { path: '/reset', component: ResetPassword },
   { path: '/confirm', component: Confirm },
+  { path: '/update-password', component: UpdatePassword },
 ]
 
 const profileRoutes = [
@@ -46,21 +49,21 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to, from, next) => {
-  //   const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await supabase.auth.getUser()
 
-  //   // All auth routes are public
-  //   const publicPaths = authRoutes.map(r => r.path)
+    // All auth routes are public
+    const publicPaths = authRoutes.map(r => r.path)
 
-  //   const alwaysPublic = []
-  //   const allowedPaths = [...publicPaths, ...alwaysPublic]
+    const alwaysPublic = []
+    const allowedPaths = [...publicPaths, ...alwaysPublic]
 
-  //   const isPublic = allowedPaths.some(path => to.path.startsWith(path))
+    const isPublic = allowedPaths.some(path => to.path.startsWith(path))
 
-  //   if (!user && !isPublic) {
-  //     next('/login')
-  //   } else {
-  //     next()
-  //   }
+    if (!user && !isPublic) {
+      next('/login')
+    } else {
+      next()
+    }
   next()
 })
 
